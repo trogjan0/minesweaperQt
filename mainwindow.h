@@ -5,6 +5,7 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QComboBox>
+#include <QActionGroup>
 #include <vector>
 
 class MainWindow : public QMainWindow
@@ -23,19 +24,24 @@ private:
         QPushButton* button = nullptr;
     };
 
-    int rows = 10;
-    int cols = 10;
-    int mines = 15;
-    int minesLeft = 15;
+    int rows = 9;
+    int cols = 9;
+    int mines = 10;
+    int minesLeft = 10;
 
     std::vector<std::vector<Cell>> board;
 
     QWidget* centralWidget;
     QGridLayout* grid;
     QLabel* mineCounter;
-    QComboBox* difficultyBox;
+    QPushButton* restartButton;
+
+    QAction* beginnerAction;
+    QAction* intermediateAction;
+    QAction* expertAction;
 
     void setupUI();
+    void createMenu();
     void newGame(int r, int c, int m);
 
     void initBoard();

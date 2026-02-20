@@ -2,14 +2,49 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QMessageBox>
+#include <QMenuBar>
 #include <random>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
-    resize(600, 650);
+    resize(700, 750);
+    createMenu();
     setupUI();
-    newGame(10, 10, 15);
+    newGame(9, 9, 10);
+}
+
+void MainWindow::createMenu()
+{
+    QMenu* gameMenu = menuBar()->addMenu("Игра");
+
+    beginnerAction = new QAction("Новичок (9x9, 10)", this);
+    intermediateAction = new QAction("Средний (16x16, 40)", this);
+    expertAction = new QAction("Эксперт (16x30, 99)", this);
+
+    beginnerAction->setCheckable(true);
+    intermediateAction->setCheckable(true);
+    expertAction->setCheckable(true);
+
+    QActionGroup* group = new QActionGroup(this);
+    group->addAction(beginnerAction);
+    group->addAction(intermediateAction);
+    group->addAction(expertAction);
+
+    beginnerAction->setChecked(true);
+
+    gameMenu->addAction(beginnerAction);
+    gameMenu->addAction(intermediateAction);
+    gameMenu->addAction(expertAction);
+
+    connect(beginnerAction, &QAction::triggered,
+            this, [=]() { newGame(9, 9, 10); });
+
+    connect(intermediateAction, &QAction::triggered,
+            this, [=]() { newGame(16, 16, 40); });
+
+    connect(expertAction, &QAction::triggered,
+            this, [=]() { newGame(16, 30, 99); });
 }
 
 void MainWindow::setupUI()
@@ -20,28 +55,20 @@ void MainWindow::setupUI()
     QVBoxLayout* mainLayout = new QVBoxLayout(centralWidget);
     QHBoxLayout* topBar = new QHBoxLayout();
 
-    mineCounter = new QLabel("Мины: 15");
-    difficultyBox = new QComboBox();
-
-    difficultyBox->addItem("Новичок (9x9, 10)");
-    difficultyBox->addItem("Средний (16x16, 40)");
-    difficultyBox->addItem("Эксперт (16x30, 99)");
+    mineCounter = new QLabel("Мины: 10");
+    restartButton = new QPushButton("🔄 Рестарт");
 
     topBar->addWidget(mineCounter);
     topBar->addStretch();
-    topBar->addWidget(difficultyBox);
+    topBar->addWidget(restartButton);
 
     grid = new QGridLayout();
 
     mainLayout->addLayout(topBar);
     mainLayout->addLayout(grid);
 
-    connect(difficultyBox, &QComboBox::currentIndexChanged,
-            this, [=](int index) {
-        if (index == 0) newGame(9, 9, 10);
-        if (index == 1) newGame(16, 16, 40);
-        if (index == 2) newGame(16, 30, 99);
-    });
+    connect(restartButton, &QPushButton::clicked,
+            this, [=]() { newGame(rows, cols, mines); });
 }
 
 void MainWindow::newGame(int r, int c, int m)
@@ -51,7 +78,6 @@ void MainWindow::newGame(int r, int c, int m)
     mines = m;
     minesLeft = m;
 
-    // очистка старого поля
     QLayoutItem* item;
     while ((item = grid->takeAt(0)) != nullptr) {
         delete item->widget();
@@ -213,6 +239,6 @@ void MainWindow::gameOver()
             if (cell.isMine)
                 cell.button->setText("💣");
 
-    QMessageBox::critical(this, "Game Over", "Ты подорвался");
+    QMessageBox::critical(this, "Game Over", "Ты подорвался 💥");
 }
 
